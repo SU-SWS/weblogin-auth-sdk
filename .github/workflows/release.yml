@@ -90,7 +90,7 @@ jobs:
 
       - name: Publish Release
         id: release
-        uses: release-drafter/release-drafter@v7
+        uses: release-drafter/release-drafter@v8
         with:
           version: ${{ env.RELEASE_TAG }}
           publish: true

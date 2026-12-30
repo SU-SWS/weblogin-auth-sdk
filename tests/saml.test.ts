@@ -330,7 +330,6 @@ CLEAN_ME_2
       expect(result).toContain('https://idp.example.com/sso');
       expect(mockGetAuthorizeUrlAsync).toHaveBeenCalledWith(
         expect.stringContaining('"return_to":"https://app.example.com/dashboard"'),
-        undefined,
         expect.any(Object)
       );
     });
@@ -346,7 +345,6 @@ CLEAN_ME_2
 
       expect(mockGetAuthorizeUrlAsync).toHaveBeenCalledWith(
         expect.stringContaining('"return_to":"/"'),
-        undefined,
         expect.any(Object)
       );
     });
@@ -365,7 +363,6 @@ CLEAN_ME_2
 
       expect(mockGetAuthorizeUrlAsync).toHaveBeenCalledWith(
         expect.any(String),
-        undefined,
         expect.objectContaining({ customParam: 'value' })
       );
     });
@@ -381,7 +378,6 @@ CLEAN_ME_2
 
       expect(mockGetAuthorizeUrlAsync).toHaveBeenCalledWith(
         expect.any(String),
-        undefined,
         expect.objectContaining({ forceAuthn: true })
       );
     });
@@ -397,7 +393,6 @@ CLEAN_ME_2
 
       expect(mockGetAuthorizeUrlAsync).toHaveBeenCalledWith(
         expect.any(String),
-        undefined,
         expect.objectContaining({
           authnContext: [MFA.REFEDS]
         })
@@ -415,7 +410,6 @@ CLEAN_ME_2
 
       expect(mockGetAuthorizeUrlAsync).toHaveBeenCalledWith(
         expect.any(String),
-        undefined,
         expect.objectContaining({
           forceAuthn: true,
           authnContext: [MFA.CARDINAL_KEY]
@@ -438,7 +432,6 @@ CLEAN_ME_2
 
       expect(mockGetAuthorizeUrlAsync).toHaveBeenCalledWith(
         expect.any(String),
-        undefined,
         expect.objectContaining({
           callbackUrl: 'https://localhost:3000/api/auth/callback'
         })
@@ -461,7 +454,6 @@ CLEAN_ME_2
       // Should NOT include callbackUrl since skipRequestAcsUrl is true
       expect(mockGetAuthorizeUrlAsync).toHaveBeenCalledWith(
         expect.any(String),
-        undefined,
         expect.not.objectContaining({
           callbackUrl: expect.any(String)
         })
@@ -483,7 +475,7 @@ CLEAN_ME_2
       });
 
       // origin should not be passed through to node-saml
-      const callArgs = mockGetAuthorizeUrlAsync.mock.calls[0][2];
+      const callArgs = mockGetAuthorizeUrlAsync.mock.calls[0][1];
       expect(callArgs.origin).toBeUndefined();
       expect(callArgs.customParam).toBe('value');
     });

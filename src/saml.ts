@@ -202,6 +202,7 @@ export class SAMLProvider {
       wantAuthnResponseSigned: config.wantAuthnResponseSigned ?? true,
       acceptedClockSkewMs: config.acceptedClockSkewMs ?? 60000,
       maxAssertionAgeMs: config.maxAssertionAgeMs,
+      rejectReplayedAssertions: config.rejectReplayedAssertions,
       attributeConsumingServiceIndex: config.attributeConsumingServiceIndex,
       disableRequestedAuthnContext: config.disableRequestedAuthnContext,
       authnContext: config.authnContext,
@@ -215,7 +216,7 @@ export class SAMLProvider {
       scoping: config.scoping,
       signMetadata: config.signMetadata,
       metadataValidityDays: config.metadataValidityDays ?? 365,
-      validateInResponseTo: config.validateInResponseTo,
+      validateInResponseTo: config.validateInResponseTo ?? 'never',
       requestIdExpirationPeriodMs: config.requestIdExpirationPeriodMs,
       cacheProvider: config.cacheProvider,
       idpIssuer: config.idpIssuer,
@@ -269,6 +270,7 @@ export class SAMLProvider {
       xmlSignatureTransforms: samlConfig.xmlSignatureTransforms,
       spNameQualifier: samlConfig.spNameQualifier,
       maxAssertionAgeMs: samlConfig.maxAssertionAgeMs,
+      rejectReplayedAssertions: samlConfig.rejectReplayedAssertions,
       attributeConsumingServiceIndex: samlConfig.attributeConsumingServiceIndex,
       disableRequestedAuthnContext: samlConfig.disableRequestedAuthnContext,
       authnContext: samlConfig.authnContext,
@@ -440,11 +442,7 @@ export class SAMLProvider {
       }
 
       // Generate SAML AuthnRequest URL
-      const loginUrl = await this.provider.getAuthorizeUrlAsync(
-        relayState,
-        undefined,
-        authorizeOptions
-      );
+      const loginUrl = await this.provider.getAuthorizeUrlAsync(relayState, authorizeOptions);
 
       this.logger.debug('Generated login URL', {
         hasRelayState: !!relayState,

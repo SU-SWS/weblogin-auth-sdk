@@ -261,6 +261,56 @@ describe('SAMLProvider', () => {
       expect(options.additionalLogoutParams).toEqual({ logoutParam1: 'value1' });
     });
 
+    describe('secure defaults', () => {
+      const optionsOf = (config: SamlConfig) =>
+        // @ts-expect-error accessing private property for testing
+        new SAMLProvider(config, logger).provider.options;
+
+      test('should default digestAlgorithm to sha256', () => {
+        expect(optionsOf(validConfig).digestAlgorithm).toBe('sha256');
+      });
+
+      test('should keep an explicit digestAlgorithm', () => {
+        expect(optionsOf({ ...validConfig, digestAlgorithm: 'sha1' }).digestAlgorithm).toBe('sha1');
+      });
+
+      test.each([
+        ['https://login.stanford.edu/idp/profile/SAML2/Redirect/SSO', 'https://idp.stanford.edu/'],
+        ['https://idp.stanford.edu/idp/profile/SAML2/Redirect/SSO', 'https://idp.stanford.edu/'],
+        ['https://login-uat.stanford.edu/idp/profile/SAML2/Redirect/SSO', 'https://idp-uat.stanford.edu/'],
+        ['https://login-dev.stanford.edu/idp/profile/SAML2/Redirect/SSO', 'https://idp-dev.stanford.edu/'],
+        ['https://login.itlab.stanford.edu/idp/profile/SAML2/Redirect/SSO', 'https://weblogin.itlab.stanford.edu/idp/shibboleth'],
+      ])('should default idpIssuer for entryPoint %s to %s', (entryPoint, expected) => {
+        expect(optionsOf({ ...validConfig, entryPoint }).idpIssuer).toBe(expected);
+      });
+
+      test('should default idpIssuer to the production IdP when entryPoint is not set', () => {
+        const rest: Partial<SamlConfig> = { ...validConfig };
+        delete rest.entryPoint;
+        const saved = process.env.WEBLOGIN_AUTH_IDP_ENTRY_POINT;
+        delete process.env.WEBLOGIN_AUTH_IDP_ENTRY_POINT;
+        try {
+          expect(optionsOf(rest as SamlConfig).idpIssuer).toBe('https://idp.stanford.edu/');
+        } finally {
+          if (saved !== undefined) process.env.WEBLOGIN_AUTH_IDP_ENTRY_POINT = saved;
+        }
+      });
+
+      test('should leave idpIssuer unset for a non-Stanford entryPoint', () => {
+        expect(optionsOf(validConfig).idpIssuer).toBeUndefined();
+      });
+
+      test('should keep an explicit idpIssuer, including false', () => {
+        const entryPoint = 'https://login.stanford.edu/idp/profile/SAML2/Redirect/SSO';
+        expect(optionsOf({ ...validConfig, entryPoint, idpIssuer: 'https://other/' }).idpIssuer).toBe('https://other/');
+
+        // node-saml stores `false` as undefined, which disables the check
+        const provider = new SAMLProvider({ ...validConfig, entryPoint, idpIssuer: false }, logger);
+        expect((provider as any).config.idpIssuer).toBe(false);
+        expect((provider as any).provider.options.idpIssuer).toBeUndefined();
+      });
+    });
+
     test('should clean idpCert headers/footers', () => {
       const config = {
         ...validConfig,
@@ -857,6 +907,15 @@ CLEAN_ME_2
       const metadata = provider.getMetadata();
 
       expect(metadata).toContain('<SignatureMethod Algorithm="http://www.w3.org/2001/04/xmldsig-more#rsa-sha512"/>');
+      expect(metadata).toContain('<DigestMethod Algorithm="http://www.w3.org/2001/04/xmlenc#sha256"/>');
+      expect(verify(metadata)).toBe(true);
+    });
+
+    test('should sign metadata with a sha256 digest by default', () => {
+      const provider = new SAMLProvider({ ...metadataConfig, signMetadata: true }, logger);
+
+      const metadata = provider.getMetadata();
+
       expect(metadata).toContain('<DigestMethod Algorithm="http://www.w3.org/2001/04/xmlenc#sha256"/>');
       expect(verify(metadata)).toBe(true);
     });

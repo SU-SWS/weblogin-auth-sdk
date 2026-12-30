@@ -161,6 +161,27 @@ export const idps: Record<string, IdpPreset> = {
   },
 };
 
+/**
+ * Find the preset whose IdP serves the given SSO entry point. Matches on the
+ * URL origin of either the preset's `entryPoint` or its `entityID`, so both
+ * `https://login.stanford.edu/...` and `https://idp.stanford.edu/...` resolve
+ * to the production IdP.
+ */
+export function findIdpByEntryPoint(entryPoint: string): IdpPreset | undefined {
+  const originOf = (url: string): string | undefined => {
+    try {
+      return new URL(url).origin;
+    } catch {
+      return undefined;
+    }
+  };
+  const target = originOf(entryPoint);
+  if (!target) return undefined;
+  return Object.values(idps).find(
+    (idp) => originOf(idp.entryPoint) === target || originOf(idp.entityID) === target
+  );
+}
+
 // create a 'stanford' alias for the production IdP
 export const stanford = idps.prod;
 

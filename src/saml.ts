@@ -34,6 +34,7 @@ import {
   AuthError,
 } from './types.js';
 import { AuthUtils } from './utils.js';
+import { findIdpByEntryPoint } from './idps.js';
 import { DefaultLogger } from './logger.js';
 
 const OID_MAP: Record<string, string> = {
@@ -169,6 +170,13 @@ export class SAMLProvider {
     const rawDecryptionCert = config.decryptionCert || process.env.WEBLOGIN_AUTH_SAML_DECRYPTION_CERT;
     const decryptionCert = rawDecryptionCert ? AuthUtils.formatCertificate(rawDecryptionCert) : undefined;
 
+    const entryPoint = config.entryPoint || process.env.WEBLOGIN_AUTH_IDP_ENTRY_POINT || 'https://idp.stanford.edu/idp/profile/SAML2/Redirect/SSO';
+
+    // Check the response Issuer against the IdP's entity ID. When not set,
+    // default to the entity ID of the Stanford IdP that serves entryPoint.
+    // `false` turns the check off.
+    const idpIssuer = config.idpIssuer ?? findIdpByEntryPoint(entryPoint)?.entityID;
+
     // Build configuration with defaults and environment variable fallbacks
     const samlConfig = {
       // Required fields (must be provided)
@@ -184,7 +192,7 @@ export class SAMLProvider {
       decryptionCert,
 
       // IDP Entry Point
-      entryPoint: config.entryPoint || process.env.WEBLOGIN_AUTH_IDP_ENTRY_POINT || 'https://idp.stanford.edu/idp/profile/SAML2/Redirect/SSO',
+      entryPoint,
 
       returnToPath: config.returnToPath || process.env.WEBLOGIN_AUTH_CALLBACK_PATH || '/api/auth/callback',
 
@@ -193,7 +201,7 @@ export class SAMLProvider {
 
       // SAML protocol settings with secure defaults
       signatureAlgorithm: config.signatureAlgorithm || 'sha256',
-      digestAlgorithm: config.digestAlgorithm,
+      digestAlgorithm: config.digestAlgorithm || 'sha256',
       xmlSignatureTransforms: config.xmlSignatureTransforms,
       identifierFormat: config.identifierFormat || 'urn:oasis:names:tc:SAML:2.0:nameid-format:transient',
       allowCreate: config.allowCreate ?? false,
@@ -219,7 +227,7 @@ export class SAMLProvider {
       validateInResponseTo: config.validateInResponseTo ?? 'never',
       requestIdExpirationPeriodMs: config.requestIdExpirationPeriodMs,
       cacheProvider: config.cacheProvider,
-      idpIssuer: config.idpIssuer,
+      idpIssuer,
       logoutUrl: config.logoutUrl,
       logoutCallbackUrl: config.logoutCallbackUrl,
       samlAuthnRequestExtensions: config.samlAuthnRequestExtensions,
@@ -703,7 +711,7 @@ export class SAMLProvider {
         'http://www.w3.org/2000/09/xmldsig#enveloped-signature',
         'http://www.w3.org/2001/10/xml-exc-c14n#',
       ],
-      digestAlgorithm: digestAlgorithms[options.digestAlgorithm ?? 'sha1'] ?? digestAlgorithms.sha1,
+      digestAlgorithm: digestAlgorithms[options.digestAlgorithm ?? 'sha256'] ?? digestAlgorithms.sha256,
     });
     sig.computeSignature(xml, {
       location: { reference: entityDescriptorXpath, action: 'prepend' },

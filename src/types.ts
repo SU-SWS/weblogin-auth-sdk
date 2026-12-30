@@ -235,6 +235,14 @@ export interface OptionalSamlConfig {
   maxAssertionAgeMs?: number;
 
   /**
+   * Reject an assertion whose ID has already been received. Requires a
+   * `cacheProvider` that implements `saveIfAbsentAsync` (node-saml's default
+   * in-memory provider does, but it only remembers IDs within one process).
+   * Cannot be combined with `acceptedClockSkewMs: -1`.
+   */
+  rejectReplayedAssertions?: boolean;
+
+  /**
    * Attribute Consuming Service Index
    */
   attributeConsumingServiceIndex?: string;
@@ -354,6 +362,18 @@ export interface CacheProvider {
   saveAsync(key: string, value: string): Promise<unknown | null>;
   getAsync(key: string): Promise<string | null>;
   removeAsync(key: string | null): Promise<string | null>;
+  /**
+   * Atomically remove `key` and return its value (or `null`). When present,
+   * node-saml uses it to consume request IDs so that only one of two
+   * concurrent copies of a response is accepted.
+   */
+  consumeAsync?(key: string): Promise<string | null>;
+  /**
+   * Atomically save `value` under `key` only if `key` is absent, keeping it
+   * until `expiresAtMs`. Resolves `true` if saved. Required by
+   * `rejectReplayedAssertions`.
+   */
+  saveIfAbsentAsync?(key: string, value: string, expiresAtMs: number): Promise<boolean>;
 }
 
 /**

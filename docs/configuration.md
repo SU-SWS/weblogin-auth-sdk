@@ -149,6 +149,7 @@ Available presets:
 | `signMetadata` | `boolean` | `undefined` | Sign Metadata |
 | `metadataValidityDays` | `number` | `365` | Days generated metadata stays valid (the `validUntil` attribute). SPDB disables the SP configuration once it passes, so plan to regenerate and resubmit metadata before then |
 | `validateInResponseTo` | `string` | `'never'` | Validate InResponseTo ('always', 'never', 'ifPresent') |
+| `rejectReplayedAssertions` | `boolean` | `undefined` | Reject an assertion whose ID was already received. Requires a `cacheProvider` with `saveIfAbsentAsync`; the default in-memory cache only covers a single process |
 | `requestIdExpirationPeriodMs` | `number` | `28800000` | Request ID Expiration Period in milliseconds |
 | `idpIssuer` | `string` | `undefined` | IDP Issuer |
 | `logoutUrl` | `string` | `entryPoint` | IDP Logout URL |

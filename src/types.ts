@@ -147,7 +147,7 @@ export interface OptionalSamlConfig {
 
   /**
    * SAML digest algorithm
-   * @default 'sha1'
+   * @default 'sha256'
    */
   digestAlgorithm?: 'sha1' | 'sha256' | 'sha512';
 
@@ -330,9 +330,12 @@ export interface OptionalSamlConfig {
   cacheProvider?: CacheProvider;
 
   /**
-   * IDP Issuer
+   * Entity ID of the IdP. node-saml rejects a response or assertion whose
+   * `Issuer` does not match. Defaults to the entity ID of the Stanford IdP
+   * preset that serves `entryPoint` (see `idps`); for any other IdP it is
+   * unset unless you provide it. Set to `false` to turn the check off.
    */
-  idpIssuer?: string;
+  idpIssuer?: string | false;
 
   /**
    * SAML Authn Request Extensions

@@ -136,7 +136,7 @@ Available presets:
 | `decryptionPvk` | `string` | `undefined` | Private key for decrypting encrypted SAML assertions. Set with `decryptionCert` to enable encryption; omit both to receive signed, unencrypted assertions |
 | `decryptionCert` | `string` | `undefined` | Public certificate for SAML decryption (PEM format), published in metadata so the IdP can encrypt to it. Must be set with `decryptionPvk` |
 | `signatureAlgorithm` | `string` | `'sha256'` | SAML signature algorithm ('sha1', 'sha256', 'sha512') |
-| `digestAlgorithm` | `string` | `'sha1'` | SAML digest algorithm ('sha1', 'sha256', 'sha512') |
+| `digestAlgorithm` | `string` | `'sha256'` | SAML digest algorithm ('sha1', 'sha256', 'sha512') |
 | `identifierFormat` | `string` | `transient` | SAML identifier format |
 | `allowCreate` | `boolean` | `false` | Allow creation of new accounts |
 | `spNameQualifier` | `string` | `undefined` | Service Provider Name Qualifier |
@@ -151,7 +151,7 @@ Available presets:
 | `validateInResponseTo` | `string` | `'never'` | Validate InResponseTo ('always', 'never', 'ifPresent') |
 | `rejectReplayedAssertions` | `boolean` | `undefined` | Reject an assertion whose ID was already received. Requires a `cacheProvider` with `saveIfAbsentAsync`; the default in-memory cache only covers a single process |
 | `requestIdExpirationPeriodMs` | `number` | `28800000` | Request ID Expiration Period in milliseconds |
-| `idpIssuer` | `string` | `undefined` | IDP Issuer |
+| `idpIssuer` | `string \| false` | Stanford IdP entity ID for `entryPoint` | Entity ID that the response `Issuer` must match. Defaults to the matching preset in `idps` (e.g. `https://idp.stanford.edu/` for `login.stanford.edu` or `idp.stanford.edu`); unset for other IdPs. `false` turns the check off |
 | `logoutUrl` | `string` | `entryPoint` | IDP Logout URL |
 | `logoutCallbackUrl` | `string` | `undefined` | IDP Logout Callback URL |
 
